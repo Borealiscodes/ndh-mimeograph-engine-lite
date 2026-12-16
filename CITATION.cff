@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+title: "ndh-mimeograph-engine-lite: Zero-Weight Deterministic Snap-Circuit Witness Engine"
+message: "If you use this software or archival schema, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Hedling"
+    given-names: "Borealis Serenity"
+license: MIT
+repository-code: "https://github.com"
+abstract: >-
+  Sub-150 KB zero-float, air-gapped witness literature and counter-bureaucracy engine
+  replacing heavy GGUF neural weights with verified g8t.is Rust/WASM Function Capsules
+  (clamp_i64: c90b338be5e4, fx_sqrt_q16: 5f315382a2ed, dyad_rne_shr16_i64: cb7af7a826bf,
+  believes_spherepop_pop_u64: c7bbbc61df77, ayeos_g8t_snap_v2_seal: 571b6895da2b,
+  no_space_before: cf029ab232ff) and deterministic lexical trie guards.
