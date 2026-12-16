@@ -13,3 +13,11 @@ abstract: >-
   (clamp_i64: c90b338be5e4, fx_sqrt_q16: 5f315382a2ed, dyad_rne_shr16_i64: cb7af7a826bf,
   believes_spherepop_pop_u64: c7bbbc61df77, ayeos_g8t_snap_v2_seal: 571b6895da2b,
   no_space_before: cf029ab232ff) and deterministic lexical trie guards.
+
+references:
+  - type: software
+    title: "kin.8b.is: Sovereign Zero-Float Local Runtime & Dual-Ledger Substrate"
+    authors:
+      - name: "8b Project (8b-is)"
+    url: "https://github.com"
+    notes: "Upstream architecture for FP_OPS=0 Q16.16 execution, Dual-Ledger separation, MEM8 receipts, and human-sovereignty governance invariants."
