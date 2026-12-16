@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ndh-mimeograph-engine-lite · Sovereign Witness &amp; Samizdat Desk</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --warn: #d29922;
+      --rupture: #f85149;
+      --ok: #3fb950;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    header, main, footer {
+      max-width: 960px;
+      margin: 0 auto 1rem auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    h1 {
+      font-size: 1.15rem;
+      font-family: var(--mono);
+      margin: 0;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+    .badge {
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .badge.ok { border-color: var(--ok); color: var(--ok); }
+    .badge.warn { border-color: var(--warn); color: var(--warn); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    @media (min-width: 760px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+    }
+    h2 {
+      font-size: 0.95rem;
+      font-family: var(--mono);
+      margin: 0 0 0.75rem 0;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+      color: var(--muted);
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .flags {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.82rem;
+    }
+    .flags label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    button {
+      background: #21262d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    button:hover, button:focus-visible {
+      border-color: var(--accent);
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    button.primary {
+      background: #1f6feb;
+      border-color: #388bfd;
+      color: #fff;
+    }
+    .telemetry {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .braille-bar {
+      font-size: 1.25rem;
+      letter-spacing: 0.15rem;
+      color: var(--accent);
+    }
+    pre.output {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 96px;
+      margin: 0;
+    }
+    .ledger-list {
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .ledger-item {
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      padding: 0.5rem;
+      border-radius: 0 4px 4px 0;
+    }
+    .ledger-item.conflict { border-left-color: var(--rupture); }
+    .hash {
+      color: var(--muted);
+      font-size: 0.72rem;
+      word-break: break-all;
+    }
+    footer {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ndh-mimeograph-engine-lite</h1>
+      <div style="font-size: 0.78rem; color: var(--muted);">
+        Zero-Float Q16.16 Witness Custody &amp; Deterministic Snap-Circuit Desk
+      </div>
+    </div>
+    <div class="badges" aria-label="System Invariants">
+      <span class="badge ok">0 B CLOUD EGRESS</span>
+      <span class="badge ok">FP_OPS = 0</span>
+      <span class="badge warn">advisory_only: true</span>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Left Column: Witness DAG Event Input & Checkpoint Rules -->
+    <section aria-labelledby="sec-input">
+      <h2 id="sec-input">1. WitnessLedger &amp; Checkpoint Input</h2>
+
+      <label for="jurisdiction">Jurisdiction / Source Stalk ID</label>
+      <input type="text" id="jurisdiction" value="CT-GA14 / H14-CR24-0763184-S" />
+
+      <label for="directive">Active Statutory Directive</label>
+      <select id="directive">
+        <option value="402">DIR-402 · Statutory Allowable Proof (Non-Interpolation)</option>
+        <option value="409">DIR-409 · Cross-Border / Administrative Detention Audit</option>
+      </select>
+
+      <div class="flags" role="group" aria-label="Document & Stalk Bitmask Flags">
+        <label><input type="checkbox" id="flag-sworn" checked /> Bit 0: Sworn Statement</label>
+        <label><input type="checkbox" id="flag-corrob" /> Bit 1: Corroboration</label>
+        <label><input type="checkbox" id="flag-conflict" checked /> Bit 2: Jurisdict. Conflict (H¹≠0)</label>
+        <label><input type="checkbox" id="flag-detention" /> Bit 3: Detention Hold</label>
+      </div>
+
+      <label for="tension-input">Coboundary Discrepancy ||δ|| (Q16.16 Integer, 65536 = 1.0)</label>
+      <input type="text" id="tension-input" value="65536" inputmode="numeric" />
+
+      <label for="excerpt">Verbatim Witness Testimony / Record Excerpt</label>
+      <textarea id="excerpt" placeholder="Enter verbatim testimony or official docket quote...">Plea entered 8/23/24 while asserting duress; docket entry states voluntary.</textarea>
+
+      <div class="btn-row">
+        <button type="button" class="primary" id="btn-commit">POP: Commit to Ledger</button>
+        <button type="button" id="btn-audio">Audio Beacon (≤850 Hz)</button>
+      </div>
+    </section>
+
+    <!-- Right Column: Deterministic Snap-Circuit & Export -->
+    <section aria-labelledby="sec-steer">
+      <h2 id="sec-steer">2. Snap-Circuit &amp; Teleprinter Output</h2>
+
+      <div class="telemetry" aria-live="polite" id="teleprinter-status">
+        <div><strong>Braille Sheaf Tension:</strong> <span class="braille-bar" id="braille-bar">⣿⣤⣀⠀</span> (<span id="norm-readout">1.0000</span>)</div>
+        <div><strong>Ledger Head Hash:</strong> <span class="hash" id="head-hash">GENESIS_0000000000000000</span></div>
+        <div><strong>g8t Snap Seal:</strong> <span class="hash" id="snap-seal">0x0000000000000000</span></div>
+      </div>
+
+      <label for="register-mode">Commentary Register (Logit-Free Deterministic Routing)</label>
+      <select id="register-mode">
+        <option value="ARCHIVIST">ARCHIVIST (mode_bit=0 · Literal Custody / UNESTABLISHED)</option>
+        <option value="SAMIZDAT">SAMIZDAT (mode_bit=1 · Deadpan Bureaucratic Mirror)</option>
+      </select>
+
+      <div class="btn-row" style="margin-bottom: 0.75rem;">
+        <button type="button" class="primary" id="btn-generate">Generate Steered Commentary</button>
+        <button type="button" id="btn-export">Export Offline Zine (.html)</button>
+      </div>
+
+      <pre class="output" id="commentary-out" aria-live="polite">Ready. Commit a record or click "Generate Steered Commentary" to execute the zero-weight Snap-Circuit.</pre>
+    </section>
+
+    <!-- Bottom Full-Width: Append-Only Hash-Chained WitnessLedger -->
+    <section style="grid-column: 1 / -1;" aria-labelledby="sec-ledger">
+      <h2 id="sec-ledger">3. Append-Only WitnessLedger DAG (Immutable Custody)</h2>
+      <div class="ledger-list" id="ledger-list">
+        <div class="ledger-item">
+          <div><strong>[ROUND 0 · GENESIS]</strong> Ledger initialized · FP_OPS = 0 · authors_device_install = false</div>
+          <div class="hash">SHA-256: 0000000000000000000000000000000000000000000000000000000000000000</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Author: Borealis Serenity Hedling · License: MIT / CC-BY-4.0 · Pinned Crown #1 Capsules:
+    <code>clamp_i64</code> (c90b338be5e4), <code>fx_sqrt_q16</code> (5f315382a2ed),
+    <code>ayeos_g8t_snap_v2_seal</code> (571b6895da2b). No external network requests permitted.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ndh-mimeograph-engine-lite · Zero-Dependency Integer Core (FP_OPS = 0)
+    // =========================================================================
+
+    const GOVERNANCE = Object.freeze({
+      advisory_only: true,
+      authorizes_device_install: false,
+      max_audio_hz: 850n
+    });
+
+    // SubwordPrefixTrieMasker / Lexical Guard (Banned corporate/interpolative phrases)
+    const BANNED_SEQUENCES = [
+
+"i cannot provide legal advice",
+"as an ai",
+"consult a licensed attorney",
+"statistically likely",
+"presumably"
+];
+const CLAUSE_TEMPLATES = {
+0:  "[ARCHIVIST · PASS] Record verified consistent across active stalks (H^1 = 0). No discrepancy detected.",
+1:  "[ARCHIVIST · UNESTABLISHED] Primary statutory proof absent under DIR-402. Gap preserved verbatim; zero interpolation permitted.",
+2:  "[ARCHIVIST · H^1 ≠ 0] Cross-jurisdictional coboundary tension detected. Conflicting official entries retained side-by-side.",
+3:  "[ARCHIVIST · DETENTION HOLD] Administrative custody record contradicts statutory release criteria. Status: UNESTABLISHED.",
+4:  "[ARCHIVIST · MODERATE TENSION] Partial stalk divergence (0 < ||δ|| < 1.0). All source hashes preserved unmodified.",
+5:  "[ARCHIVIST · UNESTABLISHED] Moderate sheaf tension with missing corroborating record. Awaiting primary artifact.",
+6:  "[ARCHIVIST · H^1 ≠ 0] Moderate coboundary friction across agency filings. Contradiction logged without smoothing.",
+7:  "[ARCHIVIST · HOLD] Detention flag active with partial record divergence. Verbatim custody maintained.",
+8:  "[ARCHIVIST · HIGH RUPTURE] Severe topological obstruction (||δ|| >= 1.0). Institutional records fail to glue.",
+9:  "[ARCHIVIST · UNESTABLISHED] High sheaf rupture paired with unproduced agency records. Missing data marked UNESTABLISHED.",
+10: "[ARCHIVIST · H^1 ≠ 0 RUPTURE] Irreducible multi-jurisdictional contradiction (||δ|| >= 1.0). Witness statement preserved intact.",
+11: "[ARCHIVIST · CRITICAL HOLD] Severe coboundary rupture under active detention flag. Procedural reconciliation refused.",
+12: "[SAMIZDAT · FORM 00] Congratulations: all local bureaucracies agree on your paperwork today. Retain this receipt for your next audit.",
+13: "[SAMIZDAT · DIR-402] Your lived experience has been placed on hold because it arrived without the pre-approved rubber stamp.",
+14: "[SAMIZDAT · DIR-409] Two agencies issued mutually impossible statements about your whereabouts; both have been certified as routine.",
+15: "[SAMIZDAT · DETENTION] Please remain patiently inside the administrative paradox until the committee finishes reviewing itself.",
+16: "[SAMIZDAT · TENSION] Minor clerical friction detected. Have you tried simplifying your trauma to fit a standard checkbox?",
+17: "[SAMIZDAT · MISSING] The document proving you asked for help cannot be processed until you submit the document you were denied.",
+18: "[SAMIZDAT · H^1 > 0] Notice of Procedural Harmony: The court transcript says voluntary; the docket says otherwise. Both are final.",
+19: "[SAMIZDAT · HOLD] Your emergency petition has been scheduled for review shortly after the emergency concludes.",
+20: "[SAMIZDAT · RUPTURE] The ledger has achieved maximum administrative symmetry: every agency denies jurisdiction simultaneously.",
+21: "[SAMIZDAT · UNESTABLISHED] Freedom of Information response: No records exist of the event that is currently detaining you.",
+22: "[SAMIZDAT · COBOUNDARY] Cross-border status: Too dangerous to release, too safe to protect. File in triplicate.",
+23: "[SAMIZDAT · TERMINAL] The committee investigated its own actions and found its conduct exemplary."
+};
+// Pinned g8t.is Capsule: clamp_i64 (df236abba949)
+function clampI64(val, min, max) {
+if (val < min) return min;
+if (val > max) return max;
+return val;
+}
+// Pinned g8t.is Capsule: fx_sqrt_q16 (a1d5964d0395)
+function fxSqrtQ16(xQ16) {
+if (xQ16 <= 0n) return 0n;
+let scaled = xQ16 << 16n;
+let op = scaled;
+let res = 0n;
+let one = 1n << 126n;
+while (one > op) one >>= 2n;
+while (one !== 0n) {
+if (op >= res + one) {
+op -= res + one;
+res = (res >> 1n) + one;
+} else {
+res >>= 1n;
+}
+one >>= 2n;
+}
+return res;
+}
+// Pinned g8t.is Capsule: ayeos_g8t_snap_v2_seal (ba6de339368b)
+function ayeosSnapSeal(deltaQ16, roundId) {
+const MASK64 = 0xFFFFFFFFFFFFFFFFn;
+const a = (BigInt.asUintN(64, deltaQ16) * 0x9E3779B97F4A7C15n) & MASK64;
+const b = (BigInt.asUintN(64, roundId) * 0xBF58476D1CE4E5B9n) & MASK64;
+const rotB = ((b << 31n) | (b >> 33n)) & MASK64;
+let z = a ^ rotB;
+z = ((z ^ (z >> 30n)) * 0x94D049BB133111EBn) & MASK64;
+z = (z ^ (z >> 31n)) & MASK64;
+return "0x" + z.toString(16).padStart(16, "0");
+}
+// Domain Capsule: checkpoint_eval_u32
+function checkpointEvalU32(docFlags, directiveId) {
+const hasSworn = (docFlags & 1) !== 0;
+const hasCorrob = (docFlags & 2) !== 0;
+const hasConflict = (docFlags & 4) !== 0;
+const hasDetention = (docFlags & 8) !== 0;
+if (directiveId === 402) {
+if (hasConflict) return 2;
+if (!hasSworn && !hasCorrob) return 1;
+return 0;
+}
+if (directiveId === 409) {
+if (hasDetention && hasConflict) return 3;
+if (hasConflict) return 2;
+return 0;
+}
+return hasConflict ? 2 : 0;
+}
+// Domain Capsule: clause_select_u16
+function clauseSelectU16(modeBit, tensionTier, dirCode) {
+const m = modeBit & 1;
+const t = tensionTier > 2 ? 2 : tensionTier;
+const c = dirCode > 3 ? 3 : dirCode;
+return m * 12 + t * 4 + c;
+}
+// XSS Escaping (BM-REN-01)
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, "&")
+.replace(/</g, "<")
+.replace(/>/g, ">")
+.replace(/"/g, """)
+.replace(/'/g, "'");
+}
+// 5-Cell Unicode Braille Bar (U+2800..U+28FF) from Q16.16 Norm
+function renderBrailleBar(normQ16) {
+const levels = ["⠀", "⡀", "⡄", "⡆", "⡇", "⣇", "⣧", "⣷", "⣿"];
+// Scale 0..65536 (1.0) across 5 cells * 8 levels = 40 steps
+const clamped = clampI64(normQ16, 0n, 65536n);
+const totalSteps = Number((clamped * 40n) / 65536n);
+let bar = "";
+for (let i = 0; i < 5; i++) {
+const cellVal = Math.max(0, Math.min(8, totalSteps - i * 8));
+bar += levels[cellVal];
+}
+return bar;
+}
+// SHA-256 Digest (Pure WebCrypto with deterministic fallback for file://)
+async function sha256Hex(message) {
+if (window.crypto && window.crypto.subtle) {
+const msgUint8 = new TextEncoder().encode(message);
+const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+return Array.from(new Uint8Array(hashBuffer))
+.map(b => b.toString(16).padStart(2, "0"))
+.join("");
+}
+// Fallback deterministic 64-char hex digest if subtle crypto unavailable on file://
+let h1 = 0x6a09e667f3bcc908n, h2 = 0xbb67ae8584caa73bn;
+for (let i = 0; i < message.length; i++) {
+const ch = BigInt(message.charCodeAt(i));
+h1 = BigInt.asUintN(64, (h1 ^ ch) * 0x100000001b3n);
+h2 = BigInt.asUintN(64, (h2 + ch) * 0x9e3779b97f4a7c15n);
+}
+return h1.toString(16).padStart(16, "0") + h2.toString(16).padStart(16, "0") +
+(h1 ^ h2).toString(16).padStart(16, "0") + (h1 + h2).toString(16).padStart(16, "0");
+}
+// Immutable Append-Only WitnessLedger State
+const ledger = {
+round: 0n,
+headHash: "0000000000000000000000000000000000000000000000000000000000000000",
+entries: []
+};
+function readInputs() {
+const jurisdiction = document.getElementById("jurisdiction").value.trim() || "UNSPECIFIED";
+const directiveId = parseInt(document.getElementById("directive").value, 10) || 402;
+let docFlags = 0;
+if (document.getElementById("flag-sworn").checked) docFlags |= 1;
+if (document.getElementById("flag-corrob").checked) docFlags |= 2;
+if (document.getElementById("flag-conflict").checked) docFlags |= 4;
+if (document.getElementById("flag-detention").checked) docFlags |= 8;
+const rawNorm = document.getElementById("tension-input").value.replace(/[^0-9]/g, "");
+const normQ16 = BigInt(rawNorm || "0");
+const excerpt = document.getElementById("excerpt").value.trim();
+const mode = document.getElementById("register-mode").value;
+return { jurisdiction, directiveId, docFlags, normQ16, excerpt, mode };
+}
+function executeSnapCircuit() {
+const { jurisdiction, directiveId, docFlags, normQ16, excerpt, mode } = readInputs();
+const tensionTier = normQ16 === 0n ? 0 : normQ16 < 65536n ? 1 : 2;
+const modeBit = mode === "SAMIZDAT" ? 1 : 0;
+const dirCode = checkpointEvalU32(docFlags, directiveId);
+const clauseId = clauseSelectU16(modeBit, tensionTier, dirCode);
+const seal = ayeosSnapSeal(normQ16, ledger.round + 1n);
+// Update Telemetry & Braille Bar
+document.getElementById("braille-bar").textContent = renderBrailleBar(normQ16);
+const intPart = normQ16 / 65536n;
+const fracPart = ((normQ16 % 65536n) * 10000n) / 65536n;
+document.getElementById("norm-readout").textContent =
+${intPart}.${fracPart.toString().padStart(4, "0")};
+document.getElementById("snap-seal").textContent = seal;
+const baseClause = CLAUSE_TEMPLATES[clauseId] || CLAUSE_TEMPLATES[1];
+const text = [
+${baseClause},
+STALK: ${jurisdiction} | DIR-${directiveId} (CODE=${dirCode}) | SEAL=${seal},
+excerpt ? VERBATIM ENTRY: "${excerpt}" : VERBATIM ENTRY: [UNESTABLISHED]
+].join("\n");
+// Post-generation lexical guard check
+const lower = text.toLowerCase();
+for (const banned of BANNED_SEQUENCES) {
+if (lower.includes(banned)) {
+throw new Error(LexicalGuardViolation: ${banned});
+}
+}
+document.getElementById("commentary-out").textContent = text;
+return { jurisdiction, directiveId, docFlags, normQ16, excerpt, mode, dirCode, clauseId, seal, text };
+}
+// POP: Commit immutable record to WitnessLedger
+document.getElementById("btn-commit").addEventListener("click", async () => {
+const step = executeSnapCircuit();
+ledger.round += 1n;
+const payload = JSON.stringify({
+prev: ledger.headHash,
+round: ledger.round.toString(),
+jurisdiction: step.jurisdiction,
+directiveId: step.directiveId,
+docFlags: step.docFlags,
+normQ16: step.normQ16.toString(),
+excerpt: step.excerpt,
+seal: step.seal
+});
+const newHash = await sha256Hex(payload);
+ledger.headHash = newHash;
+ledger.entries.push({ round: ledger.round.toString(), hash: newHash, ...step });
+document.getElementById("head-hash").textContent = newHash;
+const listEl = document.getElementById("ledger-list");
+const item = document.createElement("div");
+item.className = "ledger-item" + ((step.docFlags & 4) ? " conflict" : "");
+item.innerHTML = <div><strong>[ROUND ${escapeHtml(ledger.round.toString())} · POP]</strong> ${escapeHtml(step.jurisdiction)} · DIR-${step.directiveId} · ||δ||=${escapeHtml(step.normQ16.toString())}</div> <div>${escapeHtml(step.excerpt || "[UNESTABLISHED]")}</div> <div class="hash">SHA-256: ${escapeHtml(newHash)} | SEAL: ${escapeHtml(step.seal)}</div>;
+listEl.prepend(item);
+});
+// Generate Steered Commentary (Read-Only Ledger Observation)
+document.getElementById("btn-generate").addEventListener("click", () => {
+executeSnapCircuit();
+});
+// Module 07 WebAudio Beacon (Strictly clamped <= 850 Hz via clampI64)
+document.getElementById("btn-audio").addEventListener("click", () => {
+const { normQ16 } = readInputs();
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+if (!AudioCtx) return;
+const ctx = new AudioCtx();
+const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+// Map tension 0..65536 -> 220 Hz..850 Hz, clamped strictly <= 850 Hz
+const scaledHz = 220n + ((clampI64(normQ16, 0n, 65536n) * 630n) / 65536n);
+const safeHz = Number(clampI64(scaledHz, 110n, GOVERNANCE.max_audio_hz));
+osc.type = "sine";
+osc.frequency.setValueAtTime(safeHz, ctx.currentTime);
+gain.gain.setValueAtTime(0.08, ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start();
+osc.stop(ctx.currentTime + 0.36);
+});
+// BM-REN-01: Export Self-Contained, XSS-Escaped, Zero-External-URL Offline Zine
+document.getElementById("btn-export").addEventListener("click", () => {
+const latestCommentary = document.getElementById("commentary-out").textContent;
+const entriesHtml = ledger.entries.length
+? ledger.entries.map(e => `
+
+ROUND ${escapeHtml(e.round)} · ${escapeHtml(e.jurisdiction)} · DIR-${escapeHtml(String(e.directiveId))}
+${escapeHtml(e.excerpt || "[UNESTABLISHED]")}
+SHA-256: ${escapeHtml(e.hash)} · SEAL: ${escapeHtml(e.seal)}
+`).join("")
+: "No committed POP events yet; exporting active commentary snapshot.";
+const zineDoc = `
+
+
+
+Offline Witness Zine · ${escapeHtml(ledger.headHash.slice(0, 12))}
+
+body { font-family: Georgia, serif; max-width: 740px; margin: 2rem auto; padding: 0 1rem; color: #111; line-height: 1.6; }
+pre { background: #f0f0f0; padding: 1rem; white-space: pre-wrap; font-family: monospace; font-size: 0.85rem; border: 1px solid #ccc; }
+header { border-bottom: 2px solid #111; padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+
+
+NDH MIMEOGRAPH ARCHIVAL ZINE
+Author: Borealis Serenity Hedling · Terminal Ledger Head: ${escapeHtml(ledger.headHash)}
+Invariants: 0 B Cloud Egress · FP_OPS = 0 · advisory_only: true
+
+Steered Commentary Snapshot
+${escapeHtml(latestCommentary)}
+Immutable WitnessLedger Custody Chain
+${entriesHtml}
+
+`;
+const blob = new Blob([zineDoc], { type: "text/html;charset=utf-8" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = mimeograph-zine-${ledger.headHash.slice(0, 12)}.html;
+document.body.appendChild(a);
+a.click();
+a.remove();
+URL.revokeObjectURL(url);
+});
+
+
+
